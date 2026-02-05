@@ -31,6 +31,10 @@ class PortfolioChatbot {
 		this.isOnline = false;
 		this.sessionId = this.createSessionId();
 		this.API_BASE_URL = 'http://localhost:8081/api/chat';
+		this.reconnectAttempts = 0;
+		this.maxReconnectAttempts = 5;
+		this.reconnectInterval = null;
+		this.healthCheckInterval = null;
 
 		/* ================= OPENAI PROMPT ================= */
 
@@ -56,6 +60,7 @@ Guidelines:
 
 		this.bindEvents();
 		this.checkServiceStatus();
+		this.startHealthCheck();
 	}
 
 	/* ================= INIT ================= */
@@ -73,27 +78,80 @@ Guidelines:
 
 	async checkServiceStatus() {
 		try {
-			const res = await fetch(`${this.API_BASE_URL}/status`);
+			const res = await fetch(`${this.API_BASE_URL}/status`, {
+				method: 'GET',
+				headers: { 'Content-Type': 'application/json' },
+				signal: AbortSignal.timeout(5000) // 5 second timeout
+			});
+
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
 			const data = await res.json();
 
 			// Determine if any AI service is available
 			const hasAIService = data.services.openai === 'available' || data.services.gemini === 'available';
 
 			this.isOnline = hasAIService;
+			this.reconnectAttempts = 0; // Reset reconnect attempts on success
 			this.updateStatusLight(hasAIService ? 'ai-available' : 'default-only');
 
-			// Show appropriate welcome message
-			if (hasAIService) {
-				this.showWelcome();
-			} else {
-				this.showOfflineWelcome();
+			// Show appropriate welcome message only on first load
+			if (this.chatMessages.children.length === 0) {
+				if (hasAIService) {
+					this.showWelcome();
+				} else {
+					this.showOfflineWelcome();
+				}
 			}
 		} catch (error) {
 			console.error('Service status check failed:', error);
 			this.isOnline = false;
-			this.updateStatusLight('default-only');
-			this.showOfflineWelcome();
+			this.updateStatusLight('offline');
+
+			// Attempt reconnection
+			this.attemptReconnection();
+
+			// Show welcome only on first load
+			if (this.chatMessages.children.length === 0) {
+				this.showOfflineWelcome();
+			}
 		}
+	}
+
+	// Start periodic health checks
+	startHealthCheck() {
+		// Check every 30 seconds
+		this.healthCheckInterval = setInterval(() => {
+			this.checkServiceStatus();
+		}, 30000);
+	}
+
+	// Stop health checks
+	stopHealthCheck() {
+		if (this.healthCheckInterval) {
+			clearInterval(this.healthCheckInterval);
+			this.healthCheckInterval = null;
+		}
+	}
+
+	// Attempt to reconnect to the server
+	attemptReconnection() {
+		if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+			console.warn('Max reconnection attempts reached');
+			return;
+		}
+
+		if (this.reconnectInterval) return; // Already attempting reconnection
+
+		this.reconnectAttempts++;
+		const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000); // Exponential backoff, max 30s
+
+		console.log(`Attempting reconnection ${this.reconnectAttempts}/${this.maxReconnectAttempts} in ${delay}ms`);
+
+		this.reconnectInterval = setTimeout(() => {
+			this.reconnectInterval = null;
+			this.checkServiceStatus();
+		}, delay);
 	}
 
 	updateStatusLight(state) {
@@ -408,7 +466,7 @@ Guidelines:
 
 	/* ================= MESSAGE FLOW ================= */
 
-	async sendMessage() {
+	async sendMessage(retryCount = 0) {
 		const text = this.chatInput.value.trim();
 		if (!text || this.isTyping) return;
 
@@ -429,10 +487,20 @@ Guidelines:
 				body: JSON.stringify({
 					message: text,
 					userContext: this.getPortfolioContext()
-				})
+				}),
+				signal: AbortSignal.timeout(30000) // 30 second timeout
 			});
 
-			if (!res.ok) throw new Error('Network response was not ok');
+			if (!res.ok) {
+				// Retry on network errors with exponential backoff
+				if (retryCount < 3 && (res.status >= 500 || res.status === 408)) {
+					const delay = Math.pow(2, retryCount) * 1000;
+					console.log(`Retrying request in ${delay}ms... (attempt ${retryCount + 1}/3)`);
+					await new Promise(resolve => setTimeout(resolve, delay));
+					return this.sendMessage(retryCount + 1);
+				}
+				throw new Error(`HTTP ${res.status}`);
+			}
 
 			const data = await res.json();
 
@@ -456,6 +524,12 @@ Guidelines:
 
 		} catch (error) {
 			console.error('Chat error:', error);
+
+			// Try to reconnect
+			if (!this.isOnline) {
+				this.attemptReconnection();
+			}
+
 			// Fallback to local default response
 			const fallbackResponse = getDefaultResponse(text);
 			this.addMessage(fallbackResponse, false, true);

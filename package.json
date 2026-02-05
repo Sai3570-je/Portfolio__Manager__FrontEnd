@@ -9,7 +9,7 @@
     "live-server": "^1.2.2"
   },
   "dependencies": {
-    "@google/genai": "^1.40.0",
+    "@google/generative-ai": "^0.21.0",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
