@@ -986,7 +986,7 @@ async function loadOrdersFromBackend() {
           type: (order.type || order.orderType || order.side || 'BUY').toUpperCase(),
           quantity: Number(order.quantity) || Number(order.shares) || Number(order.amount) || 0,
           price: price,
-          date: order.date || order.orderDate || order.createdAt?.split('T')[0] || order.timestamp?.split('T')[0] || new Date().toISOString().split('T')[0],
+          date: order.date || order.orderDate || order.createdAt?.split('T')[0] || order.timestamp?.split('T')[0],
           status: order.status || order.orderStatus || 'Pending'
         };
       });
@@ -1900,7 +1900,7 @@ function calculateMarketSummary(data) {
   const totalStocks = data.length;
   const gainers = data.filter(stock => (stock.changePercent || 0) > 0).length;
   const losers = data.filter(stock => (stock.changePercent || 0) < 0).length;
-  const totalChange = data.reduce((sum, stock) => sum + (stock.changePercent || 0), 0);
+  const totalChange = data.reduce((sum, stock) => sum + (stock.changePercent || 0), 0) / 100;
   const avgChange = totalStocks > 0 ? totalChange / totalStocks : 0;
 
   return { totalStocks, gainers, losers, avgChange: avgChange || 0 };
@@ -2890,7 +2890,7 @@ function highlightUpdatedElements(symbol, action) {
           top: -8px;
           right: -8px;
           background: #10b981;
-          color: white;
+          color: #fff;
           padding: 4px 8px;
           border-radius: 12px;
           font-size: 10px;
@@ -3102,50 +3102,372 @@ function showToast(message, type = 'success') {
   return;
 }
 
-// Make functions globally available
-window.showSection = showSection;
-window.editPosition = editPosition;
-window.deletePosition = deletePosition;
-window.quickTrade = quickTrade;
-window.showAddModal = showAddModal;
-window.closeModal = closeModal;
-window.closeQuantityModal = closeQuantityModal;
-window.confirmQuantity = confirmQuantity;
-window.updateQuantityTotal = updateQuantityTotal;
-window.refreshMarketData = refreshMarketData;
-window.refreshAllData = refreshAllData;
-window.refreshAllDisplays = refreshAllDisplays;
-window.refreshSuggestions = refreshSuggestions;
-window.refreshNews = refreshNews;
-window.addToWatchlist = addToWatchlist;
-window.removeFromWatchlist = removeFromWatchlist;
-window.toggleWatchlist = toggleWatchlist;
-window.isInWatchlist = isInWatchlist;
-window.toggleSidebar = toggleSidebar;
-window.updateChartPeriod = updateChartPeriod;
-window.handleFormSubmit = handleFormSubmit;
+// ============ MOBILE RESPONSIVE ENHANCEMENTS ============
 
-// Quick reload from backend
-window.reloadFromBackend = async function() {
-  await loadDataFromBackend();
-  refreshAllDisplays();
-};
+/**
+ * Mobile Menu Handler
+ * Handles sidebar toggle and overlay for mobile devices
+ */
+function initMobileMenu() {
+  console.log('📱 Initializing mobile menu...');
 
-// Yahoo Finance API Integration (mock for demo)
-async function fetchStockQuote(symbol) {
-  try {
-    return {
-      symbol: symbol,
-      price: Math.random() * 500 + 50,
-      change: (Math.random() - 0.5) * 10,
-      changePercent: (Math.random() - 0.5) * 5
-    };
-  } catch (error) {
-    console.error('Error fetching stock quote:', error);
-    return null;
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('overlay');
+
+  if (!sidebar || !overlay) {
+    console.warn('Sidebar or overlay not found');
+    return;
+  }
+
+  // Close sidebar when clicking menu items on mobile
+  const menuItems = sidebar.querySelectorAll('.sidebar-nav-item');
+  menuItems.forEach(item => {
+    item.addEventListener('click', function() {
+      if (window.innerWidth <= 1024) {
+        document.body.classList.remove('sidebar-open');
+        overlay.classList.remove('active');
+      }
+    });
+  });
+
+  // Handle orientation changes
+  window.addEventListener('orientationchange', function() {
+    setTimeout(() => {
+      if (window.innerWidth > 1024) {
+        document.body.classList.remove('sidebar-open');
+        overlay.classList.remove('active');
+      }
+    }, 100);
+  });
+
+  // Handle window resize
+  let resizeTimer;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth > 1024) {
+        document.body.classList.remove('sidebar-open');
+        overlay.classList.remove('active');
+      }
+      // Update charts on resize
+      updateChartsForScreenSize();
+    }, 250);
+  });
+
+  console.log('✅ Mobile menu initialized');
+}
+
+/**
+ * Swipe Gesture Support for Sidebar
+ * Allows users to swipe to open/close sidebar on touch devices
+ */
+function initSwipeGestures() {
+  if (!('ontouchstart' in window)) return; // Only for touch devices
+
+  console.log('👆 Initializing swipe gestures...');
+
+  let touchStartX = 0;
+  let touchEndX = 0;
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('overlay');
+
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  }, { passive: true });
+
+  function handleSwipe() {
+    const swipeThreshold = 100;
+    const diff = touchEndX - touchStartX;
+
+    // Swipe right to open (from left edge)
+    if (diff > swipeThreshold && touchStartX < 50 && window.innerWidth <= 1024) {
+      document.body.classList.add('sidebar-open');
+      overlay.classList.add('active');
+    }
+
+    // Swipe left to close
+    if (diff < -swipeThreshold && document.body.classList.contains('sidebar-open')) {
+      document.body.classList.remove('sidebar-open');
+      overlay.classList.remove('active');
+    }
+  }
+
+  console.log('✅ Swipe gestures initialized');
+}
+
+/**
+ * Make Tables Mobile-Friendly
+ * Wraps tables in scrollable containers and adds scroll indicators
+ */
+function makeTablesMobileResponsive() {
+  console.log('📊 Making tables mobile responsive...');
+
+  const tables = document.querySelectorAll('table');
+
+  tables.forEach(table => {
+    const parent = table.parentElement;
+
+    // Check if already wrapped
+    if (parent.classList.contains('table-responsive')) return;
+
+    // Add touch scroll to existing overflow container
+    if (parent.style.overflowX === 'auto') {
+      parent.classList.add('table-responsive');
+      parent.style.webkitOverflowScrolling = 'touch';
+
+      // Add scroll indicator shadows
+      parent.addEventListener('scroll', function() {
+        const scrollLeft = this.scrollLeft;
+        const scrollWidth = this.scrollWidth;
+        const clientWidth = this.clientWidth;
+
+        if (scrollLeft > 0) {
+          this.style.boxShadow = 'inset 10px 0 8px -8px rgba(0,0,0,0.15)';
+        } else {
+          this.style.boxShadow = 'none';
+        }
+
+        if (scrollLeft + clientWidth < scrollWidth) {
+          this.style.boxShadow = (this.style.boxShadow || '') + ', inset -10px 0 8px -8px rgba(0,0,0,0.15)';
+        }
+      });
+    }
+  });
+
+  console.log('✅ Tables made mobile responsive');
+}
+
+/**
+ * Update Charts for Screen Size
+ * Adjusts chart configurations based on viewport width
+ */
+function updateChartsForScreenSize() {
+  const isMobile = window.innerWidth <= 768;
+  const isSmallMobile = window.innerWidth <= 480;
+
+  // Update allocation chart if it exists
+  if (allocationChart) {
+    allocationChart.options.plugins.legend.display = !isMobile;
+    allocationChart.options.plugins.legend.labels.font.size = isSmallMobile ? 9 : (isMobile ? 10 : 12);
+    allocationChart.update('none'); // Update without animation
+  }
+
+  // Update performance chart if it exists
+  if (performanceChart) {
+    performanceChart.options.plugins.legend.display = !isMobile;
+    performanceChart.options.plugins.legend.labels.font.size = isSmallMobile ? 9 : (isMobile ? 10 : 12);
+    performanceChart.options.scales.x.ticks.font.size = isSmallMobile ? 9 : (isMobile ? 10 : 12);
+    performanceChart.options.scales.y.ticks.font.size = isSmallMobile ? 9 : (isMobile ? 10 : 12);
+    performanceChart.update('none');
   }
 }
 
-async function fetchTopGainers() { return topGainersData; }
-async function fetchTopLosers() { return topLosersData; }
-async function fetchSectorPerformance() { return sectorsTrendingData; }
+/**
+ * Get Mobile-Optimized Chart Options
+ * Returns chart configuration optimized for mobile devices
+ */
+function getMobileChartOptions() {
+  const isMobile = window.innerWidth <= 768;
+  const isSmallMobile = window.innerWidth <= 480;
+
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: {
+      mode: 'nearest',
+      intersect: false,
+      axis: 'x'
+    },
+    plugins: {
+      tooltip: {
+        enabled: true,
+        mode: 'index',
+        position: 'nearest',
+        backgroundColor: 'rgba(0,0,0,0.8)',
+        padding: isMobile ? 8 : 12,
+        titleFont: {
+          size: isSmallMobile ? 11 : (isMobile ? 12 : 14)
+        },
+        bodyFont: {
+          size: isSmallMobile ? 10 : (isMobile ? 11 : 13)
+        }
+      },
+      legend: {
+        display: !isMobile,
+        position: 'bottom',
+        labels: {
+          font: {
+            size: isSmallMobile ? 9 : (isMobile ? 10 : 12)
+          },
+          padding: isMobile ? 8 : 12,
+          usePointStyle: true,
+          boxWidth: isMobile ? 6 : 8
+        }
+      }
+    }
+  };
+}
+
+/**
+ * Optimize Forms for Mobile
+ * Adjusts form inputs and prevents zoom on iOS
+ */
+function optimizeFormsForMobile() {
+  if (window.innerWidth > 768) return;
+
+  console.log('📝 Optimizing forms for mobile...');
+
+  // Prevent zoom on input focus (iOS)
+  const inputs = document.querySelectorAll('input, select, textarea');
+  inputs.forEach(input => {
+    // Ensure font size is at least 16px to prevent zoom on iOS
+    if (window.innerWidth <= 768) {
+      const currentSize = parseInt(window.getComputedStyle(input).fontSize);
+      if (currentSize < 16) {
+        input.style.fontSize = '16px';
+      }
+    }
+  });
+
+  console.log('✅ Forms optimized for mobile');
+}
+
+/**
+ * Add Touch Feedback
+ * Provides visual feedback for touch interactions
+ */
+function addTouchFeedback() {
+  if (!('ontouchstart' in window)) return;
+
+  const touchElements = document.querySelectorAll('button, .suggestion-card, .news-card, .sidebar-nav-item');
+
+  touchElements.forEach(element => {
+    element.addEventListener('touchstart', function() {
+      this.style.opacity = '0.7';
+    }, { passive: true });
+
+    element.addEventListener('touchend', function() {
+      this.style.opacity = '1';
+    }, { passive: true });
+  });
+}
+
+/**
+ * Lazy Load Images on Mobile
+ * Improves performance by lazy loading images
+ */
+function setupLazyLoadingForMobile() {
+  if (window.innerWidth > 768) return;
+
+  console.log('🖼️ Setting up lazy loading for mobile...');
+
+  const images = document.querySelectorAll('img[src]');
+
+  if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          img.src = img.dataset.src || img.src;
+          img.classList.add('loaded');
+          observer.unobserve(img);
+        }
+      });
+    }, {
+      rootMargin: '50px'
+    });
+
+    images.forEach(img => {
+      if (img.dataset.src) {
+        imageObserver.observe(img);
+      }
+    });
+
+    console.log('✅ Lazy loading configured');
+  }
+}
+
+/**
+ * Prevent Body Scroll When Sidebar Open
+ * Improves UX on mobile by preventing background scroll
+ */
+function preventBodyScrollWhenSidebarOpen() {
+  const overlay = document.getElementById('overlay');
+
+  if (overlay) {
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.attributeName === 'class') {
+          const isActive = overlay.classList.contains('active');
+          if (isActive && window.innerWidth <= 1024) {
+            document.body.style.overflow = 'hidden';
+          } else {
+            document.body.style.overflow = '';
+          }
+        }
+      });
+    });
+
+    observer.observe(overlay, { attributes: true });
+  }
+}
+
+/**
+ * Initialize All Mobile Features
+ * Main initialization function for mobile enhancements
+ */
+function initializeMobileFeatures() {
+  console.log('📱 Initializing mobile responsive features...');
+
+  // Core mobile features
+  initMobileMenu();
+  initSwipeGestures();
+  makeTablesMobileResponsive();
+  preventBodyScrollWhenSidebarOpen();
+
+  // Performance optimizations
+  setupLazyLoadingForMobile();
+  optimizeFormsForMobile();
+  addTouchFeedback();
+
+  // Update charts for current screen size
+  updateChartsForScreenSize();
+
+  // Add global search handler
+  const searchInput = document.getElementById('globalSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', debounce(handleGlobalSearch, 300));
+  }
+
+  console.log('✅ All mobile features initialized');
+}
+
+// Initialize mobile features when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeMobileFeatures);
+} else {
+  // DOM already loaded
+  initializeMobileFeatures();
+}
+
+// Re-initialize on dynamic content changes
+const dynamicContentObserver = new MutationObserver(function(mutations) {
+  makeTablesMobileResponsive();
+  optimizeFormsForMobile();
+});
+
+// Observe the main panel for changes
+const mainPanel = document.querySelector('.main-panel');
+if (mainPanel) {
+  dynamicContentObserver.observe(mainPanel, {
+    childList: true,
+    subtree: true
+  });
+}
+
+console.log('📱 Mobile responsive module loaded successfully!');

@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/mobile-enhanced.css">
   <style>
     * { font-family: 'Inter', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
     .sidebar { position: fixed; top: 0; left: 0; width: 260px; height: 100vh; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); z-index: 1000; overflow-y: auto; }
@@ -57,7 +58,148 @@
     @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
-    @media (max-width: 1024px) { .sidebar { transform: translateX(-260px); } .main-panel { margin-left: 0; } .sidebar-open .sidebar { transform: translateX(0); } }
+
+    /* ============ MOBILE RESPONSIVE STYLES ============ */
+
+    /* Mobile Hamburger Button */
+    .mobile-menu-toggle { display: none; background: #3b82f6; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 20px; position: fixed; top: 10px; left: 10px; z-index: 1001; box-shadow: 0 2px 8px rgba(59,130,246,0.3); }
+
+    /* Tablets & Below (1024px) */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-260px); transition: transform 0.3s ease; }
+      .main-panel { margin-left: 0; }
+      .sidebar-open .sidebar { transform: translateX(0); }
+      .mobile-menu-toggle { display: block; }
+      .overlay { z-index: 1000; }
+    }
+
+    /* Tablets Portrait (768px) */
+    @media (max-width: 768px) {
+      /* Layout */
+      .main-panel { padding: 0 !important; }
+      .main-panel > div[style*="padding:24px"] { padding: 12px !important; }
+
+      /* Header Responsive */
+      header { flex-direction: column !important; gap: 12px !important; padding: 12px !important; align-items: stretch !important; }
+      header > div { width: 100%; justify-content: space-between; }
+      .search-box { width: 100% !important; max-width: none !important; }
+
+      /* Your Investment Card - Compact */
+      #yourInvestment { padding: 8px 12px !important; gap: 8px !important; }
+      #yourInvestment > div:first-child { width: 32px; height: 32px; font-size: 10px; }
+      #yourInvestment p { font-size: 10px !important; }
+      #yourInvestment #yourInvestmentValue { font-size: 12px !important; }
+
+      /* Summary Cards - Stack Vertically */
+      div[style*="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"] {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .stat-card { padding: 16px !important; }
+      .stat-card h3 { font-size: 24px !important; }
+      .stat-icon { width: 40px !important; height: 40px !important; font-size: 18px !important; }
+
+      /* Section Titles */
+      .section-title { font-size: 16px !important; }
+
+      /* Buttons */
+      button { font-size: 12px !important; padding: 8px 12px !important; min-height: 44px; }
+
+      /* Tables - Horizontal Scroll */
+      .stat-card > div[style*="overflow-x:auto"] {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -16px;
+        padding: 0 16px;
+      }
+      table { min-width: 600px; }
+      table th, table td { font-size: 11px !important; padding: 8px 4px !important; }
+
+      /* Top Gainers Grid */
+      #topGainersSuggestions {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+
+      /* Market Movers */
+      div[style*="grid-template-columns:repeat(2,1fr)"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* News Cards */
+      .news-card { margin-bottom: 12px; }
+
+      /* Charts */
+      canvas { max-width: 100% !important; height: 250px !important; }
+
+      /* Modals */
+      .modal { padding: 0 !important; }
+      .modal > div[style*="max-width"] {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: 100vh !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* Market Status - Show Icon Only */
+      .market-status span:not(.live-indicator) { display: none; }
+
+      /* Hide Desktop Elements */
+      .hide-mobile { display: none !important; }
+    }
+
+    /* Mobile Phones (480px) */
+    @media (max-width: 480px) {
+      /* Extra compact spacing */
+      .main-panel > div[style*="padding"] { padding: 8px !important; }
+      .stat-card { padding: 12px !important; }
+      .stat-card h3 { font-size: 20px !important; }
+
+      /* Header - Single Column */
+      header { gap: 8px !important; padding: 8px !important; }
+      header > div:last-child { flex-direction: column; gap: 8px; }
+      #yourInvestment { width: 100%; justify-content: space-between; }
+
+      /* Summary Cards - Smaller Text */
+      .stat-card p { font-size: 11px !important; }
+
+      /* Tables - More Compact */
+      table th, table td { font-size: 10px !important; padding: 6px 3px !important; }
+
+      /* Section Headers */
+      .stat-card > div[style*="justify-content:space-between"] {
+        flex-direction: column !important;
+        gap: 8px !important;
+        align-items: flex-start !important;
+      }
+
+      /* Buttons Full Width */
+      button { width: 100%; }
+
+      /* Charts Smaller */
+      canvas { height: 200px !important; }
+
+      /* Form Inputs */
+      input, select, textarea { font-size: 16px !important; } /* Prevent zoom on iOS */
+    }
+
+    /* Landscape Mobile */
+    @media (max-width: 768px) and (orientation: landscape) {
+      .sidebar { width: 220px; }
+      canvas { height: 180px !important; }
+    }
+
+    /* Touch Improvements */
+    @media (hover: none) and (pointer: coarse) {
+      /* Touch-friendly sizing */
+      button, a, input, select { min-height: 44px; min-width: 44px; }
+      .sidebar-nav-item { padding: 16px 20px !important; }
+
+      /* Remove hover effects on touch */
+      .stock-card:hover { transform: none; }
+      .suggestion-card:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -99,8 +241,8 @@
   <div class="main-panel">
     <header style="background:#fff;padding:16px 24px;box-shadow:0 1px 3px rgba(0,0,0,0.1);display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;align-items:center;gap:16px;">
-        <button onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;padding:8px;">
-          <i class="fas fa-bars text-xl text-gray-600"></i>
+        <button onclick="toggleSidebar()" class="mobile-menu-toggle" title="Toggle Menu">
+          <i class="fas fa-bars"></i>
         </button>
         <div class="search-box" style="width:320px;">
           <i class="fas fa-search text-gray-400"></i>
