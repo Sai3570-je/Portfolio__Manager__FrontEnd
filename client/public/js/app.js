@@ -681,14 +681,80 @@ async function loadDataFromBackend() {
     } else if (backendInstruments.length > 0) {
       updatePortfolioFromBackend(backendInstruments);
     } else {
-      console.warn('No backend data available, using fallback demo data');
+      // Always clear and repopulate demoPortfolioData with fallback
+      demoPortfolioData.length = 0;
       demoPortfolioData.push(...DEMO_FALLBACK_DATA);
     }
 
+    // If no backend market data, reset demoMarketData to fallback
+    if (!backendInstruments.length && !backendPositions.length) {
+      if (demoMarketData.length !== 25) {
+        demoMarketData.length = 0;
+        demoMarketData.push(...[
+          { symbol: 'AAPL', name: 'Apple Inc.', price: 178.72, change: 2.35, changePercent: 1.33, volume: '52.3M', sector: 'Technology', marketCap: '2.8T' },
+          { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 175.45, change: -0.87, changePercent: -0.49, volume: '28.1M', sector: 'Technology', marketCap: '2.1T' },
+          { symbol: 'MSFT', name: 'Microsoft Corp.', price: 420.10, change: 5.23, changePercent: 1.26, volume: '31.5M', sector: 'Technology', marketCap: '3.1T' },
+          { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 185.92, change: 1.45, changePercent: 0.79, volume: '45.2M', sector: 'Consumer Discretionary', marketCap: '1.9T' },
+          { symbol: 'TSLA', name: 'Tesla Inc.', price: 248.50, change: -3.21, changePercent: -1.28, volume: '89.7M', sector: 'Consumer Discretionary', marketCap: '790B' },
+          { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 875.30, change: 15.67, changePercent: 1.82, volume: '67.8M', sector: 'Technology', marketCap: '2.2T' },
+          { symbol: 'META', name: 'Meta Platforms', price: 485.23, change: 8.92, changePercent: 1.87, volume: '22.4M', sector: 'Technology', marketCap: '1.2T' },
+          { symbol: 'JPM', name: 'JPMorgan Chase', price: 195.45, change: 1.23, changePercent: 0.63, volume: '15.2M', sector: 'Financials', marketCap: '570B' },
+          { symbol: 'JNJ', name: 'Johnson & Johnson', price: 162.75, change: 0.95, changePercent: 0.59, volume: '12.8M', sector: 'Healthcare', marketCap: '430B' },
+          { symbol: 'V', name: 'Visa Inc.', price: 285.40, change: 3.15, changePercent: 1.12, volume: '8.9M', sector: 'Financials', marketCap: '600B' },
+          { symbol: 'PG', name: 'Procter & Gamble', price: 165.20, change: -0.45, changePercent: -0.27, volume: '6.5M', sector: 'Consumer Staples', marketCap: '390B' },
+          { symbol: 'UNH', name: 'UnitedHealth Group', price: 542.80, change: 4.25, changePercent: 0.79, volume: '3.2M', sector: 'Healthcare', marketCap: '510B' },
+          { symbol: 'HD', name: 'Home Depot Inc.', price: 385.60, change: 2.15, changePercent: 0.56, volume: '4.1M', sector: 'Consumer Discretionary', marketCap: '390B' },
+          { symbol: 'MA', name: 'Mastercard Inc.', price: 475.85, change: 5.70, changePercent: 1.21, volume: '2.8M', sector: 'Financials', marketCap: '450B' },
+          { symbol: 'BAC', name: 'Bank of America', price: 33.25, change: -0.78, changePercent: -2.34, volume: '42.1M', sector: 'Financials', marketCap: '260B' },
+          { symbol: 'WMT', name: 'Walmart Inc.', price: 165.90, change: 0.85, changePercent: 0.51, volume: '8.7M', sector: 'Consumer Staples', marketCap: '540B' },
+          { symbol: 'DIS', name: 'Walt Disney Co.', price: 95.80, change: -2.05, changePercent: -2.12, volume: '18.5M', sector: 'Communication Services', marketCap: '175B' },
+          { symbol: 'NFLX', name: 'Netflix Inc.', price: 485.20, change: 7.30, changePercent: 1.53, volume: '5.2M', sector: 'Communication Services', marketCap: '210B' },
+          { symbol: 'CRM', name: 'Salesforce Inc.', price: 265.45, change: 3.85, changePercent: 1.47, volume: '7.1M', sector: 'Technology', marketCap: '260B' },
+          { symbol: 'ADBE', name: 'Adobe Inc.', price: 575.30, change: 8.45, changePercent: 1.49, volume: '2.9M', sector: 'Technology', marketCap: '265B' },
+          { symbol: 'INTC', name: 'Intel Corp.', price: 45.30, change: -1.32, changePercent: -2.89, volume: '38.2M', sector: 'Technology', marketCap: '185B' },
+          { symbol: 'AMD', name: 'Advanced Micro Devices', price: 180.25, change: 6.85, changePercent: 3.89, volume: '52.1M', sector: 'Technology', marketCap: '290B' },
+          { symbol: 'COIN', name: 'Coinbase Global', price: 285.60, change: 12.45, changePercent: 4.56, volume: '15.3M', sector: 'Financials', marketCap: '75B' },
+          { symbol: 'PLTR', name: 'Palantir Technologies', price: 75.80, change: 2.65, changePercent: 3.56, volume: '89.3M', sector: 'Technology', marketCap: '160B' },
+          { symbol: 'SPY', name: 'SPDR S&P 500 ETF', price: 520.15, change: 4.25, changePercent: 0.82, volume: '85.2M', sector: 'ETF', marketCap: 'N/A' },
+          { symbol: 'QQQ', name: 'Invesco QQQ Trust', price: 425.80, change: 6.15, changePercent: 1.46, volume: '45.8M', sector: 'ETF', marketCap: 'N/A' }
+        ]);
+      }
+    }
+
   } catch (error) {
-    console.error('Backend not available, using fallback demo data:', error.message);
-    if (demoPortfolioData.length === 0) {
-      demoPortfolioData.push(...DEMO_FALLBACK_DATA);
+    // On backend error, always clear and repopulate demoPortfolioData and demoMarketData
+    demoPortfolioData.length = 0;
+    demoPortfolioData.push(...DEMO_FALLBACK_DATA);
+    if (demoMarketData.length !== 25) {
+      demoMarketData.length = 0;
+      demoMarketData.push(...[
+        { symbol: 'AAPL', name: 'Apple Inc.', price: 178.72, change: 2.35, changePercent: 1.33, volume: '52.3M', sector: 'Technology', marketCap: '2.8T' },
+        { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 175.45, change: -0.87, changePercent: -0.49, volume: '28.1M', sector: 'Technology', marketCap: '2.1T' },
+        { symbol: 'MSFT', name: 'Microsoft Corp.', price: 420.10, change: 5.23, changePercent: 1.26, volume: '31.5M', sector: 'Technology', marketCap: '3.1T' },
+        { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 185.92, change: 1.45, changePercent: 0.79, volume: '45.2M', sector: 'Consumer Discretionary', marketCap: '1.9T' },
+        { symbol: 'TSLA', name: 'Tesla Inc.', price: 248.50, change: -3.21, changePercent: -1.28, volume: '89.7M', sector: 'Consumer Discretionary', marketCap: '790B' },
+        { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 875.30, change: 15.67, changePercent: 1.82, volume: '67.8M', sector: 'Technology', marketCap: '2.2T' },
+        { symbol: 'META', name: 'Meta Platforms', price: 485.23, change: 8.92, changePercent: 1.87, volume: '22.4M', sector: 'Technology', marketCap: '1.2T' },
+        { symbol: 'JPM', name: 'JPMorgan Chase', price: 195.45, change: 1.23, changePercent: 0.63, volume: '15.2M', sector: 'Financials', marketCap: '570B' },
+        { symbol: 'JNJ', name: 'Johnson & Johnson', price: 162.75, change: 0.95, changePercent: 0.59, volume: '12.8M', sector: 'Healthcare', marketCap: '430B' },
+        { symbol: 'V', name: 'Visa Inc.', price: 285.40, change: 3.15, changePercent: 1.12, volume: '8.9M', sector: 'Financials', marketCap: '600B' },
+        { symbol: 'PG', name: 'Procter & Gamble', price: 165.20, change: -0.45, changePercent: -0.27, volume: '6.5M', sector: 'Consumer Staples', marketCap: '390B' },
+        { symbol: 'UNH', name: 'UnitedHealth Group', price: 542.80, change: 4.25, changePercent: 0.79, volume: '3.2M', sector: 'Healthcare', marketCap: '510B' },
+        { symbol: 'HD', name: 'Home Depot Inc.', price: 385.60, change: 2.15, changePercent: 0.56, volume: '4.1M', sector: 'Consumer Discretionary', marketCap: '390B' },
+        { symbol: 'MA', name: 'Mastercard Inc.', price: 475.85, change: 5.70, changePercent: 1.21, volume: '2.8M', sector: 'Financials', marketCap: '450B' },
+        { symbol: 'BAC', name: 'Bank of America', price: 33.25, change: -0.78, changePercent: -2.34, volume: '42.1M', sector: 'Financials', marketCap: '260B' },
+        { symbol: 'WMT', name: 'Walmart Inc.', price: 165.90, change: 0.85, changePercent: 0.51, volume: '8.7M', sector: 'Consumer Staples', marketCap: '540B' },
+        { symbol: 'DIS', name: 'Walt Disney Co.', price: 95.80, change: -2.05, changePercent: -2.12, volume: '18.5M', sector: 'Communication Services', marketCap: '175B' },
+        { symbol: 'NFLX', name: 'Netflix Inc.', price: 485.20, change: 7.30, changePercent: 1.53, volume: '5.2M', sector: 'Communication Services', marketCap: '210B' },
+        { symbol: 'CRM', name: 'Salesforce Inc.', price: 265.45, change: 3.85, changePercent: 1.47, volume: '7.1M', sector: 'Technology', marketCap: '260B' },
+        { symbol: 'ADBE', name: 'Adobe Inc.', price: 575.30, change: 8.45, changePercent: 1.49, volume: '2.9M', sector: 'Technology', marketCap: '265B' },
+        { symbol: 'INTC', name: 'Intel Corp.', price: 45.30, change: -1.32, changePercent: -2.89, volume: '38.2M', sector: 'Technology', marketCap: '185B' },
+        { symbol: 'AMD', name: 'Advanced Micro Devices', price: 180.25, change: 6.85, changePercent: 3.89, volume: '52.1M', sector: 'Technology', marketCap: '290B' },
+        { symbol: 'COIN', name: 'Coinbase Global', price: 285.60, change: 12.45, changePercent: 4.56, volume: '15.3M', sector: 'Financials', marketCap: '75B' },
+        { symbol: 'PLTR', name: 'Palantir Technologies', price: 75.80, change: 2.65, changePercent: 3.56, volume: '89.3M', sector: 'Technology', marketCap: '160B' },
+        { symbol: 'SPY', name: 'SPDR S&P 500 ETF', price: 520.15, change: 4.25, changePercent: 0.82, volume: '85.2M', sector: 'ETF', marketCap: 'N/A' },
+        { symbol: 'QQQ', name: 'Invesco QQQ Trust', price: 425.80, change: 6.15, changePercent: 1.46, volume: '45.8M', sector: 'ETF', marketCap: 'N/A' }
+      ]);
     }
   }
 }
@@ -1139,8 +1205,16 @@ function loadTopMarketMovers() {
   const losersContainer = document.getElementById('topLosers');
   if (!gainersContainer || !losersContainer) return;
 
-  // Gainers
-  gainersContainer.innerHTML = (topGainersData || []).slice(0, 5).map(stock => {
+  // Use demoMarketData if topGainersData/topLosersData are empty
+  // If topGainersData/topLosersData are empty or all zero, use demoMarketData
+  let gainers = (topGainersData && topGainersData.length && topGainersData.some(g => g.changePercent !== 0))
+    ? topGainersData.filter(g => g.changePercent > 0)
+    : demoMarketData.filter(s => s.changePercent > 0).sort((a,b) => b.changePercent - a.changePercent);
+  let losers = (topLosersData && topLosersData.length && topLosersData.some(l => l.changePercent !== 0))
+    ? topLosersData.filter(l => l.changePercent < 0)
+    : demoMarketData.filter(s => s.changePercent < 0).sort((a,b) => a.changePercent - b.changePercent);
+
+  gainersContainer.innerHTML = gainers.slice(0, 5).map(stock => {
     const symbol = stock.symbol || 'N/A';
     const price = stock.price || 0;
     const volume = stock.volume || 'N/A';
@@ -1163,8 +1237,7 @@ function loadTopMarketMovers() {
     `;
   }).join('');
 
-  // Losers
-  losersContainer.innerHTML = (topLosersData || []).slice(0, 5).map(stock => {
+  losersContainer.innerHTML = losers.slice(0, 5).map(stock => {
     const symbol = stock.symbol || 'N/A';
     const price = stock.price || 0;
     const volume = stock.volume || 'N/A';
@@ -1186,6 +1259,18 @@ function loadTopMarketMovers() {
       </div>
     `;
   }).join('');
+
+  // Calculate and show average change percent for market overview
+  const avgEl = document.getElementById('marketOverviewAvg');
+  if (avgEl) {
+    let all = demoMarketData;
+    if (all.length > 0) {
+      const avg = all.reduce((sum, s) => sum + (Number(s.changePercent) || 0), 0) / all.length;
+      avgEl.textContent = `${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%`;
+    } else {
+      avgEl.textContent = '0.00%';
+    }
+  }
 }
 
 // Sectors Trending Today
@@ -2257,23 +2342,62 @@ function editPosition(id) {
 
 // Delete position via API
 async function deletePosition(id) {
-  if (!confirm('Are you sure you want to delete this position?')) {
+  // Use a modal confirmation styled like buy/sell
+  const position = demoPortfolioData.find(p => p.id === id);
+  if (!position) {
+    showErrorMessage('Position not found.');
     return;
   }
-
-  try {
-    await portfolioAPI.deletePositionById(id);
-    const index = demoPortfolioData.findIndex(p => p.id === id);
-    if (index !== -1) {
-      demoPortfolioData.splice(index, 1);
+  showDeletePositionModal(position, async () => {
+    try {
+      await portfolioAPI.deletePositionById(id);
+      const index = demoPortfolioData.findIndex(p => p.id === id);
+      if (index !== -1) {
+        demoPortfolioData.splice(index, 1);
+      }
+      showSuccessMessage('Position deleted successfully!');
+      await loadPortfolioFromAPI(); // Reload data from backend
+      refreshAllDisplays();
+    } catch (error) {
+      console.error('Error deleting position:', error);
+      showErrorMessage('Failed to delete position: ' + (error.message || 'Please try again.'));
     }
-    showSuccessMessage('Position deleted successfully!');
-    await loadPortfolioFromAPI(); // Reload data from backend
-    refreshAllDisplays();
-  } catch (error) {
-    console.error('Error deleting position:', error);
-    showErrorMessage('Failed to delete position: ' + (error.message || 'Please try again.'));
+  });
+// Show a modal for delete confirmation styled like buy/sell
+function showDeletePositionModal(position, onConfirm) {
+  let modal = document.getElementById('deletePositionModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'deletePositionModal';
+    modal.innerHTML = `
+      <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(30,41,59,0.4); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+        <div style="background: #fff; border-radius: 12px; box-shadow: 0 2px 24px rgba(0,0,0,0.12); padding: 32px 28px; min-width: 320px; max-width: 90vw; text-align: center;">
+          <div style="font-size: 20px; font-weight: 700; color: #ef4444; margin-bottom: 12px;">Delete Position</div>
+          <div style="font-size: 15px; color: #334155; margin-bottom: 18px;">Are you sure you want to delete your holding in <b>${position.tickerSymbol}</b> (${position.name})?</div>
+          <div style="font-size: 13px; color: #64748b; margin-bottom: 18px;">This action cannot be undone.</div>
+          <div style="display: flex; gap: 16px; justify-content: center;">
+            <button id="deletePositionCancelBtn" style="background: #f1f5f9; color: #334155; border: none; border-radius: 6px; padding: 8px 20px; font-weight: 600; cursor: pointer;">Cancel</button>
+            <button id="deletePositionConfirmBtn" style="background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 8px 20px; font-weight: 600; cursor: pointer;">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  } else {
+    modal.style.display = 'flex';
+    modal.querySelector('b').textContent = position.tickerSymbol;
   }
+  modal.style.display = 'flex';
+  // Cancel button
+  document.getElementById('deletePositionCancelBtn').onclick = () => {
+    modal.style.display = 'none';
+  };
+  // Confirm button
+  document.getElementById('deletePositionConfirmBtn').onclick = async () => {
+    modal.style.display = 'none';
+    if (typeof onConfirm === 'function') await onConfirm();
+  };
+}
 }
 
 // Global variables for quantity modal
@@ -2345,8 +2469,8 @@ function closeQuantityModal() {
 function confirmQuantity() {
   if (!quantityModalData) {
     console.error('quantityModalData is null!');
-    alert('Error: No stock data found. Please try again.');
-    closeQuantityModal();
+    showQuantityModalError('Error: No stock data found. Please try again.');
+    setTimeout(closeQuantityModal, 2000);
     return;
   }
 
@@ -2354,14 +2478,14 @@ function confirmQuantity() {
   const quantity = parseInt(input.value);
 
   if (isNaN(quantity) || quantity <= 0) {
-    alert('❌ Please enter a valid quantity');
+    showQuantityModalError('❌ Please enter a valid quantity');
     return;
   }
 
   if (quantityModalData.action === 'SELL') {
     const position = demoPortfolioData.find(p => p.tickerSymbol === quantityModalData.symbol);
     if (position && quantity > position.quantity) {
-      alert(`❌ You only have ${position.quantity} shares`);
+      showQuantityModalError(`❌ You only have ${position.quantity} shares`);
       return;
     }
   }
@@ -2381,11 +2505,27 @@ function quickTrade(symbol, action) {
                   topLosersData.find(s => s.symbol === symbol);
 
   if (!stockInfo) {
-    alert(`❌ Stock ${symbol} not found`);
+    showQuantityModalError(`❌ Stock ${symbol} not found`);
     return;
   }
 
   showQuantityModal(symbol, action, stockInfo);
+}
+// Show error in quantity modal (styled like UI box)
+function showQuantityModalError(message) {
+  let errorBox = document.getElementById('quantityModalError');
+  if (!errorBox) {
+    errorBox = document.createElement('div');
+    errorBox.id = 'quantityModalError';
+    errorBox.style.cssText = 'color: #ef4444; background: #fee2e2; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; font-weight: 600; text-align: center;';
+    const modal = document.getElementById('quantityModal');
+    if (modal) {
+      modal.querySelector('form, .modal-content, .modal-inner, .modal-body')?.prepend(errorBox) || modal.prepend(errorBox);
+    }
+  }
+  errorBox.textContent = message;
+  errorBox.style.display = 'block';
+  setTimeout(() => { if (errorBox) errorBox.style.display = 'none'; }, 2000);
 }
 
 function executeTradeWithQuantity(symbol, action, stockInfo, quantity) {
